@@ -80,8 +80,11 @@ export function draw(g) {
   g.phase="play"; g.source="stock"; drawOne(g,g.turn);
 }
 export function checkGroup(r,cards) {
-  if(cards.length<3 || cards.filter(c=>!wild(c)).length<2) throw Error("Il faut au moins trois cartes, dont deux naturelles.");
-  if(cards.filter(wild).length>3) throw Error("Une combinaison accepte au maximum trois cartes libres.");
+  const substitutes=cards.filter(wild).length;
+  const natural=cards.length-substitutes;
+  if(cards.length<3 || natural<2) throw Error("Il faut au moins trois cartes, dont deux naturelles.");
+  if(substitutes>3) throw Error("Une combinaison accepte au maximum trois cartes libres.");
+  if(natural<=substitutes) throw Error("Il faut strictement plus de naturelles que de cartes libres (2 et jokers).");
   if(cards.some(c=>red(c) || (!wild(c) && rank(c)!==r)) || [1,13].includes(r))
     throw Error("Choisissez des cartes de même rang.");
   if(r===2 && cards.some(wild)) throw Error("Les 3 noirs se posent sans carte libre.");
@@ -183,7 +186,9 @@ function bestPlan(g,pick) {
     for(const r of order) {
       const group=[...(side(g).melds[r]||[]),...(plan[r]||[])];
       if(group.length<3 || (group.length>=7 && !group.some(wild))) continue;
-      for(let count=group.filter(wild).length; count<3 && free.length;count++) {
+      const substitutes=group.filter(wild).length;
+      const limit=Math.min(3,group.length-substitutes-1);
+      for(let count=substitutes; count<limit && free.length;count++) {
         (plan[r]??=[]).push(free.shift()); consider(plan);
       }
     }
@@ -200,9 +205,9 @@ export function aiStep(g) {
     return;
   }
   if(g.phase!=="play") return;
-  const proposal=bestPlan(g,false);
-  if(proposal) put(g,proposal);
-  if(g.phase==="end") return;
+  // Laisser la pose visible avant de choisir la défausse au prochain pas.
+  const proposal=g.meldedThisTurn ? null : bestPlan(g,false);
+  if(proposal) { put(g,proposal); return; }
   const their=g.teams[1-g.turn%2].melds;
   const priority=c=>wild(c)?-100:rank(c)===2?100:(their[rank(c)]?-50:0)+value(c)-15*hand(g).filter(x=>rank(x)===rank(c)).length;
   discard(g,[...hand(g)].sort((a,b)=>priority(b)-priority(a))[0]);

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {aiStep, deal, draw, discard, frozen, pickBase, preview, put, red, threshold, compulsory} from "../public/canasta-engine.js";
+import {aiStep, deal, draw, discard, frozen, pickBase, preview, put, red, threshold, compulsory, wild} from "../public/canasta-engine.js";
 function table(hand, pile=[], stock=[9]) {
   const g=deal();
   Object.assign(g,{turn:0,phase:"draw",hands:[hand,[],[],[]],teams:[{melds:{},reds:[]},{melds:{},reds:[]}],pile,stock,priorRanks:[],startSizes:{},previouslyPlayed:false});
@@ -41,6 +41,17 @@ test("Sortie cachée sous le seuil, canasta naturelle et 3 noirs",()=>{
   assert.throws(()=>preview(early,{2:blacks}),/uniquement pour sortir/);
   assert.throws(()=>preview(early,{0:[...aces.slice(0,4),...blacks]}));
 });
+test("Une majorité de naturelles est exigée à la création et sur la pose du partenaire",()=>{
+  const g=table([12,25,1,104,3,4,5]);
+  g.phase="play";
+  const original=structuredClone(g);
+  assert.throws(()=>put(g,{12:[12,25,1,104]}),/strictement plus/);
+  assert.deepEqual(g,original);
+  g.teams[0].melds[12]=[38,51,105];
+  assert.throws(()=>put(g,{12:[1]}),/strictement plus/);
+  put(g,{12:[25,1]});
+  assert.equal(g.teams[0].melds[12].length,5);
+});
 test("Des parties complètes conservent les 108 cartes et atteignent le score final",()=>{
   for(let n=0;n<20;n++){
     let g=deal();
@@ -50,6 +61,9 @@ test("Des parties complètes conservent les 108 cartes et atteignent le score fi
       while(g.phase!=="end") {
         assert.ok(actions++<800);
         aiStep(g);
+        for(const team of g.teams) for(const cards of Object.values(team.melds)) {
+          assert.ok(cards.length>2*cards.filter(wild).length);
+        }
         const all=[...g.stock,...g.pile,...g.hands.flat(),...g.teams.flatMap(t=>[...t.reds,...Object.values(t.melds).flat()])];
         assert.equal(all.length,108);assert.equal(new Set(all).size,108);
       }

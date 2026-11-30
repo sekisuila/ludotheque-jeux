@@ -16,3 +16,14 @@
 .ca-hand{padding:.5rem .2rem .2rem;gap:.28rem}.ca-hand button{width:clamp(36px,5.7vw,66px);border-radius:5px}.ca-hand button[aria-pressed=true]{transform:translateY(-6px);outline:3px solid #ffe085}
 .ca-status{margin:.7rem 0}.ca-status p{margin:.2rem 0}.ca-actions .btn:disabled{opacity:.45;cursor:default}.ca-actions{margin-bottom:.75rem}.ca-log ol{padding-left:1.5rem}.ca-page table{border-collapse:collapse;margin-bottom:1rem}.ca-page th,.ca-page td{padding:.25rem .8rem;text-align:right}.ca-page th:first-child{text-align:left}.ca-page .panel{margin-bottom:1rem}
 @media(max-width:550px){.ca-middle{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.15rem}.ca-seat{padding:.2rem}.ca-seat i .gin-card{width:15px;margin-left:-10px}.ca-piles{gap:.35rem}.ca-sides{gap:.3rem}.ca-side{padding:.35rem}.ca-drop{padding:.35rem}.ca-score{gap:.35rem;font-size:.9rem}}
+.ca-felt{position:relative}
+.ca-seat i .gin-card{width:clamp(28px,3.5vw,43px);margin-left:clamp(-26px,-2vw,-19px)}
+.ca-seat i{padding-left:clamp(19px,2vw,26px)}
+.ca-felt .ca-actions{margin:.55rem 0 0;justify-content:flex-end;gap:.45rem}
+.ca-actions .btn{color:#173b30;background:#fff2cb;border:1px solid #e3c990}
+.ca-felt .ca-actions .btn:disabled{opacity:.55;cursor:default}
+.ca-flight{position:absolute;z-index:5;display:flex;align-items:center;pointer-events:none;filter:drop-shadow(0 4px 5px #0006)}
+.ca-flight .gin-card{flex:none;width:clamp(38px,5vw,62px)}
+.ca-flight .gin-card+.gin-card{margin-left:clamp(-42px,-3.4vw,-25px)}
+.ca-flight b{background:#183f34;color:white;padding:.2rem;border-radius:.3rem}
+@media(max-width:550px){.ca-seat i .gin-card{width:25px;margin-left:-19px}.ca-seat i{padding-left:19px}}
